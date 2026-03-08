@@ -8,6 +8,11 @@ students_table = db.table('students')
 
 def add(body):
     """Add a new student to the database."""
+    # Auto-generate student_id if not provided
+    if body.student_id is None:
+        all_students = students_table.all()
+        body.student_id = max((s['student_id'] for s in all_students), default=0) + 1
+
     student_dict = body.to_dict()
 
     StudentQuery = Query()
@@ -15,7 +20,7 @@ def add(body):
         return 'Student already exists', 409
 
     students_table.insert(student_dict)
-    return str(body.student_id), 200
+    return body.student_id, 200
 
 
 def get(student_id):
